@@ -1,0 +1,46 @@
+# Caddyfile - Caddy 反向代理配置
+# 用法: caddy run --config Caddyfile
+
+# 全局配置
+{
+    admin off
+    log {
+        format json
+    }
+}
+
+# 导航站配置
+nav.yourdomain.com {
+    # 启用 HTTPS（自动申请证书）
+    tls {
+        dns cloudflare YOUR_API_KEY
+    }
+
+    # 反向代理到本地服务
+    reverse_proxy localhost:28789 {
+        header_up Host localhost
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+
+    # 可选：添加访问日志
+    log {
+        format json
+        output file /var/log/caddy/nav.log {
+            roll_size 10MB
+            roll_keep 10
+        }
+    }
+}
+
+# 如果不使用 Cloudflare DNS，可以使用 HTTP 验证（需要域名已解析）
+# nav.yourdomain.com {
+#     reverse_proxy localhost:28789
+#     tls
+# }
+
+# 本地测试配置（不使用 SSL）
+localhost:80 {
+    reverse_proxy localhost:28789
+}

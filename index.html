@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="siteTitle">导航站</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-color: #ff6b35;
+            --bg-color: #f5f5f5;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --text-light: #666666;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+        }
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+        header p { color: var(--text-light); }
+        .search-box {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            max-width: 800px;
+            margin: 20px auto;
+        }
+        .search-box input {
+            flex: 1;
+            min-width: 300px;
+            padding: 15px 20px;
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+        }
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        .search-box select {
+            padding: 15px 20px;
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .search-box button {
+            padding: 15px 30px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .search-box button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        .quick-tools {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .quick-tool {
+            padding: 8px 16px;
+            background: var(--card-bg);
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+        }
+        .quick-tool:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            padding: 20px 0;
+        }
+        .category-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+        .category-card:hover {
+            transform: translateY(-5px);
+        }
+        .category-card h2 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .site-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .site-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            text-decoration: none;
+            color: var(--text-color);
+            background: #fafafa;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .site-item:hover {
+            background: #fff3e6;
+            transform: translateX(5px);
+        }
+        .site-item .favicon {
+            width: 24px;
+            height: 24px;
+            margin-right: 12px;
+            border-radius: 6px;
+        }
+        .site-item .info { flex: 1; }
+        .site-item .name { font-weight: 500; font-size: 14px; }
+        .site-item .desc { font-size: 12px; color: var(--text-light); }
+        .featured-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            margin-left: 8px;
+        }
+        footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 40px;
+            color: var(--text-light);
+            font-size: 14px;
+        }
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: var(--text-light);
+        }
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.8rem; }
+            .search-box input { min-width: 100%; }
+            .category-grid { grid-template-columns: 1fr; }
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #1a1a1a;
+                --card-bg: #2d2d2d;
+                --text-color: #e0e0e0;
+                --text-light: #999999;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 id="siteTitle">🚀 我的导航站</h1>
+            <p id="siteDesc">快速访问，常用网站一站式导航</p>
+            
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="输入关键词搜索...">
+                <select id="engineSelect">
+                    <option value="baidu">百度</option>
+                    <option value="google">Google</option>
+                    <option value="bing">Bing</option>
+                </select>
+                <button onclick="search()">搜索</button>
+            </div>
+            
+            <div class="quick-tools" id="quickTools"></div>
+        </header>
+        
+        <div id="content" class="category-grid">
+            <div class="loading">加载中...</div>
+        </div>
+        
+        <footer>
+            <p>© 2026 <span id="footerName">我的导航站</span></p>
+        </footer>
+    </div>
+    
+    <script>
+        let siteData = { categories: [], sites: [], settings: {} };
+        
+        async function loadData() {
+            try {
+                const res = await fetch('/api/data');
+                const result = await res.json();
+                if (result.success) {
+                    siteData = result.data;
+                    render();
+                }
+            } catch (e) {
+                document.getElementById('content').innerHTML = '<div class="loading">加载失败，请刷新重试</div>';
+            }
+        }
+        
+        function render() {
+            // 设置标题
+            document.getElementById('siteTitle').textContent = siteData.settings.siteName || '我的导航站';
+            document.getElementById('siteDesc').textContent = siteData.settings.siteDesc || '';
+            document.getElementById('footerName').textContent = siteData.settings.siteName || '我的导航站';
+            
+            // 渲染快捷工具
+            const tools = siteData.sites.filter(s => s.featured && s.enable).slice(0, 6);
+            const quickTools = document.getElementById('quickTools');
+            quickTools.innerHTML = tools.map(s => 
+                `<button class="quick-tool" onclick="openUrl('${s.url}')">${s.name}</button>`
+            ).join('');
+            
+            // 渲染分类
+            const container = document.getElementById('content');
+            const enabledCategories = siteData.categories
+                .filter(c => c.enable)
+                .sort((a, b) => a.order - b.order);
+            
+            container.innerHTML = enabledCategories.map(category => {
+                const sites = siteData.sites
+                    .filter(s => s.categoryId === category.id && s.enable)
+                    .sort((a, b) => a.order - b.order);
+                
+                return `
+                    <div class="category-card">
+                        <h2><span class="icon">${category.icon || '📁'}</span> ${category.name}</h2>
+                        <div class="site-list">
+                            ${sites.map(site => `
+                                <a href="${site.url}" class="site-item" target="_blank" title="${site.desc}">
+                                    <img src="${site.icon || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔗</text></svg>'}" 
+                                         class="favicon" 
+                                         onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔗</text></svg>'">
+                                    <div class="info">
+                                        <div class="name">
+                                            ${site.name}
+                                            ${site.featured ? '<span class="featured-badge">推荐</span>' : ''}
+                                        </div>
+                                        <div class="desc">${site.desc}</div>
+                                    </div>
+                                </a>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function search() {
+            const query = document.getElementById('searchInput').value.trim();
+            const engine = document.getElementById('engineSelect').value;
+            if (!query) return alert('请输入搜索关键词');
+            
+            const engines = {
+                baidu: `https://www.baidu.com/s?wd=${encodeURIComponent(query)}`,
+                google: `https://www.google.com/search?q=${encodeURIComponent(query)}`,
+                bing: `https://www.bing.com/search?q=${encodeURIComponent(query)}`
+            };
+            
+            window.open(engines[engine], '_blank');
+        }
+        
+        function openUrl(url) {
+            window.open(url, '_blank');
+        }
+        
+        document.getElementById('searchInput').addEventListener('keypress', e => {
+            if (e.key === 'Enter') search();
+        });
+        
+        loadData();
+    </script>
+</body>
+</html>

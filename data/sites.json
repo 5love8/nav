@@ -1,0 +1,165 @@
+{
+  "categories": [
+    {
+      "id": "tools",
+      "name": "🔧 常用工具",
+      "icon": "🔧",
+      "order": 1,
+      "enable": true
+    },
+    {
+      "id": "dev",
+      "name": "💻 技术开发",
+      "icon": "💻",
+      "order": 2,
+      "enable": true
+    },
+    {
+      "id": "ai",
+      "name": "🤖 AI工具",
+      "icon": "🤖",
+      "order": 3,
+      "enable": true
+    },
+    {
+      "id": "social",
+      "name": "📱 社交通讯",
+      "icon": "📱",
+      "order": 4,
+      "enable": true
+    },
+    {
+      "id": "learning",
+      "name": "📚 学习教育",
+      "icon": "📚",
+      "order": 5,
+      "enable": true
+    },
+    {
+      "id": "entertainment",
+      "name": "🎮 娱乐休闲",
+      "icon": "🎮",
+      "order": 6,
+      "enable": true
+    }
+  ],
+  "sites": [
+    {
+      "id": "baidu",
+      "name": "百度",
+      "desc": "搜索引擎",
+      "url": "https://www.baidu.com",
+      "icon": "https://www.baidu.com/favicon.ico",
+      "categoryId": "tools",
+      "order": 1,
+      "enable": true,
+      "featured": true
+    },
+    {
+      "id": "google",
+      "name": "Google",
+      "desc": "搜索引擎",
+      "url": "https://www.google.com",
+      "icon": "https://www.google.com/favicon.ico",
+      "categoryId": "tools",
+      "order": 2,
+      "enable": true,
+      "featured": true
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "desc": "代码托管",
+      "url": "https://github.com",
+      "icon": "https://github.com/favicon.ico",
+      "categoryId": "dev",
+      "order": 1,
+      "enable": true,
+      "featured": true
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "desc": "AI对话",
+      "url": "https://chat.openai.com",
+      "icon": "https://chat.openai.com/favicon.ico",
+      "categoryId": "ai",
+      "order": 1,
+      "enable": true,
+      "featured": true
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "desc": "AI助手",
+      "url": "https://claude.ai",
+      "icon": "https://claude.ai/favicon.ico",
+      "categoryId": "ai",
+      "order": 2,
+      "enable": true,
+      "featured": false
+    },
+    {
+      "id": "telegram",
+      "name": "Telegram",
+      "desc": "即时通讯",
+      "url": "https://web.telegram.org",
+      "icon": "https://web.telegram.org/favicon.ico",
+      "categoryId": "social",
+      "order": 1,
+      "enable": true,
+      "featured": true
+    },
+    {
+      "id": "bilibili",
+      "name": "Bilibili",
+      "desc": "视频学习",
+      "url": "https://www.bilibili.com",
+      "icon": "https://www.bilibili.com/favicon.ico",
+      "categoryId": "learning",
+      "order": 1,
+      "enable": true,
+      "featured": true
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "desc": "视频平台",
+      "url": "https://www.youtube.com",
+      "icon": "https://www.youtube.com/favicon.ico",
+      "categoryId": "entertainment",
+      "order": 1,
+      "enable": true,
+      "featured": true
+    },
+    {
+      "id": "translate",
+      "name": "Google翻译",
+      "desc": "在线翻译",
+      "url": "https://translate.google.com",
+      "icon": "https://www.gstatic.com/images/branding/product/1x/translate_24dp.png",
+      "categoryId": "tools",
+      "order": 3,
+      "enable": true,
+      "featured": false
+    },
+    {
+      "id": "stackoverflow",
+      "name": "Stack Overflow",
+      "desc": "技术问答",
+      "url": "https://stackoverflow.com",
+      "icon": "https://stackoverflow.com/favicon.ico",
+      "categoryId": "dev",
+      "order": 2,
+      "enable": true,
+      "featured": false
+    }
+  ],
+  "settings": {
+    "siteName": "我的导航站",
+    "siteDesc": "快速访问，常用网站一站式导航",
+    "searchEngine": "baidu",
+    "enableNightMode": true
+  },
+  "lastUpdated": "2026-01-31T12:00:00.000Z"
+}

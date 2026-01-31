@@ -1,0 +1,20 @@
+{
+  "admin": {
+    "username": "admin",
+    "password": "",
+    "passwordHash": "21232f297a57a5a743894a0e4a801fc3",
+    "secret2FA": "",
+    "enable2FA": false,
+    "ipWhitelist": [
+      "127.0.0.1",
+      "localhost"
+    ],
+    "enableIPWhitelist": false
+  },
+  "security": {
+    "maxLoginAttempts": 5,
+    "lockoutTime": 900000,
+    "sessionTimeout": 7200000
+  },
+  "lastUpdated": "2026-01-31T12:14:00.156Z"
+}

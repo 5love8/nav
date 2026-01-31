@@ -1,0 +1,21 @@
+{
+  "name": "nav-site",
+  "version": "1.0.0",
+  "description": "简单网址导航系统",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "navigation",
+    "bookmark"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express-session": "^1.19.0",
+    "otpauth": "^9.4.1",
+    "svg-captcha": "^1.4.0"
+  }
+}

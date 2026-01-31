@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>导航站管理后台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            min-height: 100vh;
+        }
+        .layout { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 240px;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .sidebar h2 {
+            padding: 0 20px 20px;
+            font-size: 1.2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255,255,255,0.1);
+            border-left: 3px solid #ff6b35;
+        }
+        .main { margin-left: 240px; flex: 1; padding: 30px; }
+        .page { display: none; }
+        .page.active { display: block; }
+        h1 { margin-bottom: 20px; font-size: 1.8rem; }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .card h3 {
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: #ff6b35; color: white; }
+        .btn-primary:hover { background: #e55a2b; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-danger:hover { background: #c82333; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-success:hover { background: #218838; }
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+        .btn-outline { background: transparent; border: 1px solid #ddd; color: #666; }
+        .btn-outline:hover { border-color: #ff6b35; color: #ff6b35; }
+        .table { width: 100%; border-collapse: collapse; }
+        .table th, .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .table th { background: #f8f9fa; font-weight: 600; }
+        .table tr:hover { background: #f8f9fa; }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-secondary { background: #e9ecef; color: #6c757d; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .empty { text-align: center; padding: 40px; color: #999; }
+        .message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+        .message.success { background: #28a745; }
+        .message.error { background: #dc3545; }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.show { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-header h3 { margin: 0; }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab {
+            padding: 10px 20px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .tab.active { background: #ff6b35; color: white; }
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #999;
+        }
+        .qr-container {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .qr-container svg { max-width: 200px; }
+        .secret-key {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 8px;
+            font-family: monospace;
+            text-align: center;
+            margin: 10px 0;
+            word-break: break-all;
+        }
+        .ip-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0;
+        }
+        .ip-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: #e9ecef;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+        .ip-item .remove {
+            cursor: pointer;
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .add-ip {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .add-ip input { flex: 1; }
+        .toggle {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+        .toggle input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 26px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #ff6b35; }
+        input:checked + .slider:before { transform: translateX(24px); }
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .setting-row:last-child { border-bottom: none; }
+        .setting-info h4 { margin-bottom: 5px; }
+        .setting-info p { font-size: 13px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <div class="sidebar">
+            <h2>🚀 导航站管理</h2>
+            <div class="nav-item active" onclick="showPage('sites')">📱 站点管理</div>
+            <div class="nav-item" onclick="showPage('categories')">📁 分类管理</div>
+            <div class="nav-item" onclick="showPage('settings')">⚙️ 站点设置</div>
+            <div class="nav-item" onclick="showPage('security')">🔐 安全设置</div>
+            <div class="nav-item" onclick="showPage('preview')">👁️ 预览站点</div>
+            <div class="nav-item" onclick="logout()">🚪 退出登录</div>
+        </div>
+        
+        <div class="main">
+            <!-- 站点管理 -->
+            <div id="sites-page" class="page active">
+                <h1>📱 站点管理</h1>
+                <div class="card">
+                    <h3>添加新站点</h3>
+                    <button class="btn btn-primary" onclick="showAddSiteModal()">➕ 添加站点</button>
+                </div>
+                <div class="card">
+                    <h3>所有站点</h3>
+                    <div id="sitesList" class="loading">加载中...</div>
+                </div>
+            </div>
+            
+            <!-- 分类管理 -->
+            <div id="categories-page" class="page">
+                <h1>📁 分类管理</h1>
+                <div class="card">
+                    <h3>添加新分类</h3>
+                    <button class="btn btn-primary" onclick="showAddCategoryModal()">➕ 添加分类</button>
+                </div>
+                <div class="card">
+                    <h3>所有分类</h3>
+                    <div id="categoriesList" class="loading">加载中...</div>
+                </div>
+            </div>
+            
+            <!-- 站点设置 -->
+            <div id="settings-page" class="page">
+                <h1>⚙️ 站点设置</h1>
+                <div class="card">
+                    <h3>基本信息</h3>
+                    <div class="form-group">
+                        <label>站点名称</label>
+                        <input type="text" id="siteName" placeholder="我的导航站">
+                    </div>
+                    <div class="form-group">
+                        <label>站点描述</label>
+                        <input type="text" id="siteDesc" placeholder="快速访问，常用网站一站式导航">
+                    </div>
+                    <div class="form-group">
+                        <label>默认搜索引擎</label>
+                        <select id="searchEngine">
+                            <option value="baidu">百度</option>
+                            <option value="google">Google</option>
+                            <option value="bing">Bing</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveSettings()">💾 保存设置</button>
+                </div>
+            </div>
+            
+            <!-- 安全设置 -->
+            <div id="security-page" class="page">
+                <h1>🔐 安全设置</h1>
+                
+                <!-- 修改密码 -->
+                <div class="card">
+                    <h3>修改密码</h3>
+                    <div class="form-group">
+                        <label>原密码</label>
+                        <input type="password" id="oldPassword" placeholder="请输入原密码">
+                    </div>
+                    <div class="form-group">
+                        <label>新密码</label>
+                        <input type="password" id="newPassword" placeholder="请输入新密码">
+                    </div>
+                    <div class="form-group">
+                        <label>确认新密码</label>
+                        <input type="password" id="confirmPassword" placeholder="请再次输入新密码">
+                    </div>
+                    <button class="btn btn-primary" onclick="changePassword()">🔑 修改密码</button>
+                </div>
+                
+                <!-- Google 2FA -->
+                <div class="card">
+                    <h3>Google 两步验证 (2FA)</h3>
+                    <div id="2FAStatus">
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Google Authenticator</h4>
+                                <p>使用 Google Authenticator 应用生成动态验证码</p>
+                            </div>
+                            <label class="toggle">
+                                <input type="checkbox" id="enable2FA" onchange="toggle2FA()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- IP 白名单 -->
+                <div class="card">
+                    <h3>IP 白名单</h3>
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <h4>启用 IP 白名单</h4>
+                            <p>仅允许列表中的 IP 访问后台（白名单 IP 无需登录）</p>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" id="enableIPWhitelist" onchange="toggleIPWhitelist()">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>当前 IP：<span id="currentIP" style="color: #ff6b35;">检测中...</span></label>
+                    </div>
+                    <div class="form-group">
+                        <label>白名单 IP 列表</label>
+                        <div id="ipList" class="ip-list"></div>
+                        <div class="add-ip">
+                            <input type="text" id="newIP" placeholder="输入 IP 地址（如：192.168.1.100）">
+                            <button class="btn btn-success" onclick="addIP()">➕ 添加</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 预览 -->
+            <div id="preview-page" class="page">
+                <h1>👁️ 预览站点</h1>
+                <div class="card">
+                    <h3>访问地址</h3>
+                    <p style="margin-bottom: 15px;">
+                        前端：<a href="/index.html" target="_blank">/index.html</a>
+                    </p>
+                    <button class="btn btn-primary" onclick="window.open('/index.html', '_blank')">🔗 在新窗口打开</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 2FA 设置弹窗 -->
+    <div id="setup2FAModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>设置 Google 两步验证</h3>
+                <button class="modal-close" onclick="closeModal('setup2FAModal')">&times;</button>
+            </div>
+            <p>请使用 Google Authenticator 扫描下方二维码，或手动输入密钥：</p>
+            <div class="qr-container" id="qrContainer">
+                <div class="secret-key" id="secretKey"></div>
+            </div>
+            <div class="form-group">
+                <label>输入 Google Authenticator 验证码</label>
+                <input type="text" id="verify2FAToken" maxlength="6" placeholder="6位数字验证码">
+            </div>
+            <button class="btn btn-success" onclick="verifyAndEnable2FA()">✅ 启用 2FA</button>
+        </div>
+    </div>
+    
+    <!-- 添加站点弹窗 -->
+    <div id="addSiteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加站点</h3>
+                <button class="modal-close" onclick="closeModal('addSiteModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>站点名称 *</label>
+                <input type="text" id="siteNameInput" placeholder="百度">
+            </div>
+            <div class="form-group">
+                <label>描述</label>
+                <input type="text" id="siteDescInput" placeholder="搜索引擎">
+            </div>
+            <div class="form-group">
+                <label>网址 *</label>
+                <input type="url" id="siteUrlInput" placeholder="https://www.baidu.com">
+            </div>
+            <div class="form-group">
+                <label>图标URL</label>
+                <input type="url" id="siteIconInput" placeholder="https://www.baidu.com/favicon.ico">
+            </div>
+            <div class="form-group">
+                <label>分类 *</label>
+                <select id="siteCategoryInput"></select>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="siteFeaturedInput"> 推荐站点（显示在快捷工具栏）
+                </label>
+            </div>
+            <button class="btn btn-success" onclick="addSite()">✅ 添加</button>
+        </div>
+    </div>
+    
+    <!-- 添加分类弹窗 -->
+    <div id="addCategoryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加分类</h3>
+                <button class="modal-close" onclick="closeModal('addCategoryModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>分类名称 *</label>
+                <input type="text" id="categoryNameInput" placeholder="技术开发">
+            </div>
+            <div class="form-group">
+                <label>图标</label>
+                <input type="text" id="categoryIconInput" placeholder="💻">
+            </div>
+            <button class="btn btn-success" onclick="addCategory()">✅ 添加</button>
+        </div>
+    </div>
+    
+    <script>
+        let siteData = { categories: [], sites: [], settings: {} };
+        let securityConfig = { enable2FA: false, ipWhitelist: [], enableIPWhitelist: false, hasSecret: false };
+        
+        async function checkAuth() {
+            try {
+                const res = await fetch('/api/checkAuth');
+                const result = await res.json();
+                if (!result.loggedIn && !result.whitelisted) {
+                    window.location.href = '/login.html';
+                }
+                if (result.whitelisted) {
+                    document.getElementById('currentIP').textContent = '白名单IP (无需登录)';
+                } else {
+                    document.getElementById('currentIP').textContent = '已登录';
+                }
+            } catch (e) {
+                window.location.href = '/login.html';
+            }
+        }
+        
+        async function loadData() {
+            const res = await fetch('/api/data');
+            const result = await res.json();
+            if (result.success) {
+                siteData = result.data;
+                renderSites();
+                renderCategories();
+                loadSettings();
+            }
+            
+            const securityRes = await fetch('/api/security/config');
+            const securityResult = await securityRes.json();
+            if (securityResult.success) {
+                securityConfig = securityResult.data;
+                renderSecuritySettings();
+            }
+        }
+        
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(page + '-page').classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        function renderSites() {
+            const container = document.getElementById('sitesList');
+            if (siteData.sites.length === 0) {
+                container.innerHTML = '<div class="empty">暂无站点，点击上方按钮添加</div>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>图标</th>
+                            <th>名称</th>
+                            <th>分类</th>
+                            <th>状态</th>
+                            <th>推荐</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${siteData.sites.map(site => `
+                            <tr>
+                                <td><img src="${site.icon || ''}" style="width:24px;height:24px;border-radius:4px;" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔗</text></svg>'"></td>
+                                <td>${site.name}</td>
+                                <td>${getCategoryName(site.categoryId)}</td>
+                                <td><span class="badge ${site.enable ? 'badge-success' : 'badge-secondary'}">${site.enable ? '启用' : '禁用'}</span></td>
+                                <td><span class="badge ${site.featured ? 'badge-success' : 'badge-secondary'}">${site.featured ? '是' : '否'}</span></td>
+                                <td>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteSite('${site.id}')">🗑️ 删除</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+        
+        function renderCategories() {
+            const container = document.getElementById('categoriesList');
+            const select = document.getElementById('siteCategoryInput');
+            
+            if (siteData.categories.length === 0) {
+                container.innerHTML = '<div class="empty">暂无分类，点击上方按钮添加</div>';
+                select.innerHTML = '<option value="">请先添加分类</option>';
+                return;
+            }
+            
+            select.innerHTML = siteData.categories
+                .filter(c => c.enable)
+                .map(c => `<option value="${c.id}">${c.name}</option>`)
+                .join('');
+            
+            container.innerHTML = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>图标</th>
+                            <th>名称</th>
+                            <th>站点数量</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${siteData.categories.map(cat => `
+                            <tr>
+                                <td>${cat.icon || '📁'}</td>
+                                <td>${cat.name}</td>
+                                <td>${siteData.sites.filter(s => s.categoryId === cat.id).length}</td>
+                                <td><span class="badge ${cat.enable ? 'badge-success' : 'badge-secondary'}">${cat.enable ? '启用' : '禁用'}</span></td>
+                                <td>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteCategory('${cat.id}')">🗑️ 删除</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+        
+        function renderSecuritySettings() {
+            document.getElementById('enable2FA').checked = securityConfig.enable2FA;
+            document.getElementById('enableIPWhitelist').checked = securityConfig.enableIPWhitelist;
+            
+            const ipList = document.getElementById('ipList');
+            ipList.innerHTML = securityConfig.ipWhitelist.map(ip => `
+                <div class="ip-item">
+                    ${ip}
+                    <span class="remove" onclick="removeIP('${ip}')">&times;</span>
+                </div>
+            `).join('');
+        }
+        
+        function getCategoryName(id) {
+            const cat = siteData.categories.find(c => c.id === id);
+            return cat ? cat.name : '未知分类';
+        }
+        
+        function loadSettings() {
+            document.getElementById('siteName').value = siteData.settings.siteName || '';
+            document.getElementById('siteDesc').value = siteData.settings.siteDesc || '';
+            document.getElementById('searchEngine').value = siteData.settings.searchEngine || 'baidu';
+        }
+        
+        // 弹窗控制
+        function showAddSiteModal() {
+            document.getElementById('addSiteModal').classList.add('show');
+        }
+        
+        function showAddCategoryModal() {
+            document.getElementById('addCategoryModal').classList.add('show');
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+        
+        // 安全相关功能
+        async function toggle2FA() {
+            const enable = document.getElementById('enable2FA').checked;
+            if (enable && !securityConfig.hasSecret) {
+                // 设置2FA
+                const res = await fetch('/api/security/setup-2fa', { method: 'POST' });
+                const result = await res.json();
+                if (result.success) {
+                    document.getElementById('secretKey').textContent = result.data.secret;
+                    document.getElementById('setup2FAModal').classList.add('show');
+                }
+            } else if (!enable && securityConfig.enable2FA) {
+                if (confirm('确定禁用 2FA 吗？禁用后登录将不需要验证码。')) {
+                    const res = await fetch('/api/security/disable-2fa', { method: 'POST' });
+                    const result = await res.json();
+                    if (result.success) {
+                        showMessage('2FA已禁用', 'success');
+                        loadData();
+                    } else {
+                        showMessage(result.message, 'error');
+                        document.getElementById('enable2FA').checked = true;
+                    }
+                } else {
+                    document.getElementById('enable2FA').checked = true;
+                }
+            }
+        }
+        
+        async function verifyAndEnable2FA() {
+            const token = document.getElementById('verify2FAToken').value;
+            const res = await fetch('/api/security/verify-2fa', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token })
+            });
+            const result = await res.json();
+            if (result.success) {
+                showMessage('2FA已成功启用', 'success');
+                closeModal('setup2FAModal');
+                loadData();
+            } else {
+                showMessage(result.message, 'error');
+            }
+        }
+        
+        async function toggleIPWhitelist() {
+            const enable = document.getElementById('enableIPWhitelist').checked;
+            const ips = securityConfig.ipWhitelist;
+            const res = await fetch('/api/security/ip-whitelist', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ips, enable })
+            });
+            const result = await res.json();
+            if (result.success) {
+                showMessage(enable ? 'IP白名单已启用' : 'IP白名单已禁用', 'success');
+                loadData();
+            } else {
+                showMessage(result.message, 'error');
+            }
+        }
+        
+        async function addIP() {
+            const ip = document.getElementById('newIP').value.trim();
+            if (!ip) return showMessage('请输入IP地址', 'error');
+            
+            if (securityConfig.ipWhitelist.includes(ip)) {
+                return showMessage('该IP已在白名单中', 'error');
+            }
+            
+            const ips = [...securityConfig.ipWhitelist, ip];
+            const res = await fetch('/api/security/ip-whitelist', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ips, enable: securityConfig.enableIPWhitelist })
+            });
+            const result = await res.json();
+            if (result.success) {
+                showMessage('IP已添加', 'success');
+                document.getElementById('newIP').value = '';
+                loadData();
+            } else {
+                showMessage(result.message, 'error');
+            }
+        }
+        
+        async function removeIP(ip) {
+            const ips = securityConfig.ipWhitelist.filter(i => i !== ip);
+            const res = await fetch('/api/security/ip-whitelist', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ips, enable: securityConfig.enableIPWhitelist })
+            });
+            const result = await res.json();
+            if (result.success) {
+                showMessage('IP已移除', 'success');
+                loadData();
+            } else {
+                showMessage(result.message, 'error');
+            }
+        }
+        
+        async function changePassword() {
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (!oldPassword || !newPassword) {
+                return showMessage('请填写完整信息', 'error');
+            }
+            
+            if (newPassword !== confirmPassword) {
+                return showMessage('两次密码不一致', 'error');
+            }
+            
+            if (newPassword.length < 6) {
+                return showMessage('密码长度至少6位', 'error');
+            }
+            
+            const res = await fetch('/api/security/change-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ oldPassword, newPassword })
+            });
+            const result = await res.json();
+            if (result.success) {
+                showMessage('密码已修改', 'success');
+                document.getElementById('oldPassword').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmPassword').value = '';
+            } else {
+                showMessage(result.message, 'error');
+            }
+        }
+        
+        // 站点管理
+        async function addSite() {
+            const site = {
+                name: document.getElementById('siteNameInput').value.trim(),
+                desc: document.getElementById('siteDescInput').value.trim(),
+                url: document.getElementById('siteUrlInput').value.trim(),
+                icon: document.getElementById('siteIconInput').value.trim(),
+                categoryId: document.getElementById('siteCategoryInput').value,
+                featured: document.getElementById('siteFeaturedInput').checked
+            };
+            
+            if (!site.name || !site.url || !site.categoryId) {
+                return showMessage('请填写必填项', 'error');
+            }
+            
+            const res = await fetch('/api/site/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(site)
+            });
+            
+            const result = await res.json();
+            if (result.success) {
+                showMessage('添加成功', 'success');
+                closeModal('addSiteModal');
+                loadData();
+            } else {
+                showMessage(result.message, 'error');
+            }
+        }
+        
+        async function addCategory() {
+            const category = {
+                name: document.getElementById('categoryNameInput').value.trim(),
+                icon: document.getElementById('categoryIconInput').value.trim()
+            };
+            
+            if (!category.name) {
+                return showMessage('请填写分类名称', 'error');
+            }
+            
+            const res = await fetch('/api/category/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(category)
+            });
+            
+            const result = await res.json();
+            if (result.success) {
+                showMessage('添加成功', 'success');
+                closeModal('addCategoryModal');
+                loadData();
+            } else {
+                showMessage(result.message, 'error');
+            }
+        }
+        
+        async function deleteSite(id) {
+            if (!confirm('确定删除此站点？')) return;
+            
+            const res = await fetch('/api/site/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id })
+            });
+            
+            const result = await res.json();
+            if (result.success) {
+                showMessage('删除成功', 'success');
+                loadData();
+            } else {
+                showMessage(result.message, 'error');
+            }
+        }
+        
+        async function deleteCategory(id) {
+            if (!confirm('确定删除此分类？分类下的所有站点也会被删除！')) return;
+            
+            const res = await fetch('/api/category/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id })
+            });
+            
+            const result = await res.json();
+            if (result.success) {
+                showMessage('删除成功', 'success');
+                loadData();
+            } else {
+                showMessage(result.message, 'error');
+            }
+        }
+        
+        async function saveSettings() {
+            const settings = {
+                siteName: document.getElementById('siteName').value.trim(),
+                siteDesc: document.getElementById('siteDesc').value.trim(),
+                searchEngine: document.getElementById('searchEngine').value
+            };
+            
+            const res = await fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(settings)
+            });
+            
+            const result = await res.json();
+            if (result.success) {
+                showMessage('设置已保存', 'success');
+            } else {
+                showMessage(result.message, 'error');
+            }
+        }
+        
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST' });
+            window.location.href = '/login.html';
+        }
+        
+        function showMessage(text, type) {
+            const msg = document.createElement('div');
+            msg.className = `message ${type}`;
+            msg.textContent = text;
+            document.body.appendChild(msg);
+            setTimeout(() => msg.remove(), 3000);
+        }
+        
+        // 初始化
+        checkAuth();
+        loadData();
+    </script>
+</body>
+</html>
